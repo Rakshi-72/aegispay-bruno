@@ -1,0 +1,30 @@
+meta {
+  name: 01 Get Account Balance
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{ledgerBaseUrl}}/v1/ledger/accounts/{{accountId}}/balance
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  if (res.status === 200 && res.headers && res.headers.etag) {
+    bru.setEnvVar("ledgerEtag", res.headers.etag);
+  }
+}
+
+tests {
+  test("returns account balance and ETag", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.accountId).to.equal(bru.getEnvVar("accountId"));
+    expect(res.body.balance.amount).to.be.a("string");
+    expect(res.headers.etag).to.be.a("string");
+  });
+}
+
+docs {
+  Requires role `ledger:read`. Wait ~2–5 seconds after `05 Capture Payment (v1)` for the outbox relay to publish to Kafka and `ledger-edsa-svc` to commit the double-entry journal posting. Saves `ledgerEtag` for the `304 Not Modified` check.
+}

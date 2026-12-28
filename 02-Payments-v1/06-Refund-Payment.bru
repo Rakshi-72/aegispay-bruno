@@ -1,0 +1,42 @@
+meta {
+  name: 06 Refund Payment (v1)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{paymentV1BaseUrl}}/v1/payments/{{paymentId}}/refund
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: {{refundIdempotencyKey}}
+  X-Correlation-Id: corr-bruno-v1-refund
+}
+
+body:json {
+  {
+    "amount": {
+      "amount": "10.00",
+      "currency": "USD"
+    },
+    "reason": "size_exchange"
+  }
+}
+
+script:pre-request {
+  bru.setVar("refundIdempotencyKey", "idem-bruno-ref-" + Date.now());
+}
+
+tests {
+  test("accepts refund (202 REFUNDED)", function() {
+    expect(res.status).to.equal(202);
+    expect(res.body.status).to.equal("REFUNDED");
+  });
+}
+
+docs {
+  Requires role `payment:write`. Run after `05 Capture Payment (v1)`. Returns `202 Accepted` and emits `REFUND_REQUESTED` via outbox.
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 02 Cross-Tenant Read Returns 404
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{paymentV1BaseUrl}}/v1/payments/{{paymentId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{merchantBToken}}
+}
+
+tests {
+  test("merchant-b cannot enumerate merchant-a payment (404 BOLA guard)", function() {
+    expect(res.status).to.equal(404);
+  });
+}
+
+docs {
+  Requires `01-Auth/02 Get Merchant B Token` and `02-Payments-v1/01 Create Payment (v1)`.
+}

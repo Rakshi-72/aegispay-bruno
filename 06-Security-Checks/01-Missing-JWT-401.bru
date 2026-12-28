@@ -1,0 +1,17 @@
+meta {
+  name: 01 Missing JWT Returns 401
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{paymentV1BaseUrl}}/v1/payments/nonexistent
+  body: none
+  auth: none
+}
+
+tests {
+  test("rejects unauthenticated request with 401", function() {
+    expect(res.status).to.equal(401);
+  });
+}

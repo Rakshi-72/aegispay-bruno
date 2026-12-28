@@ -1,0 +1,19 @@
+meta {
+  name: 03 OIDC Discovery
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{keycloakUrl}}/realms/{{realm}}/.well-known/openid-configuration
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns valid Keycloak issuer metadata", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.issuer).to.include("/realms/aegispay");
+    expect(res.body.jwks_uri).to.be.a("string");
+  });
+}

@@ -1,0 +1,85 @@
+meta {
+  name: 02 Replace Risk Rules
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{riskBaseUrl}}/v1/risk/rules
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "version": {{nextRiskVersion}},
+    "rules": [
+      {
+        "ruleId": "max-amount-review",
+        "description": "Flag payments above 2000.00 for manual review",
+        "expressionType": "MAX_AMOUNT",
+        "threshold": "2000.00",
+        "scoreDelta": 45,
+        "action": "REVIEW",
+        "enabled": true
+      },
+      {
+        "ruleId": "max-amount-block",
+        "description": "Block payments above 10000.00 automatically",
+        "expressionType": "MAX_AMOUNT",
+        "threshold": "10000.00",
+        "scoreDelta": 90,
+        "action": "BLOCK",
+        "enabled": true
+      },
+      {
+        "ruleId": "velocity-per-minute",
+        "description": "Block when more than 5 payment attempts occur per minute",
+        "expressionType": "VELOCITY_PER_MINUTE",
+        "threshold": "5",
+        "scoreDelta": 85,
+        "action": "BLOCK",
+        "enabled": true
+      },
+      {
+        "ruleId": "blocked-high-risk-country",
+        "description": "Block sanctioned country codes",
+        "expressionType": "BLOCKED_COUNTRY",
+        "threshold": "KP,IR,SY",
+        "scoreDelta": 100,
+        "action": "BLOCK",
+        "enabled": true
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  const current = parseInt(bru.getEnvVar("riskRuleVersion") || "1", 10);
+  bru.setVar("nextRiskVersion", current + 1);
+}
+
+script:post-response {
+  if (res.status === 200 && res.body && res.body.version !== undefined) {
+    bru.setEnvVar("riskRuleVersion", String(res.body.version));
+  }
+  if (res.headers && res.headers.etag) {
+    bru.setEnvVar("riskEtag", res.headers.etag);
+  }
+}
+
+tests {
+  test("atomically replaces tenant rule set and returns new ETag", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.rules).to.have.lengthOf(4);
+    expect(res.headers.etag).to.be.a("string");
+  });
+}
+
+docs {
+  Requires role `risk:admin`. Atomically validates & persists the rule AST in `risk_db`, evicts L2 Redis cache, and publishes invalidation on Redis Pub/Sub channel `aegis:risk:rules:invalidate` (zero Kafka). Mirrors `risk-rules/default-rules.yaml`.
+}

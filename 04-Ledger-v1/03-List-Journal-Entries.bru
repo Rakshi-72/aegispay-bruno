@@ -1,0 +1,33 @@
+meta {
+  name: 03 List Journal Entries
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{ledgerBaseUrl}}/v1/ledger/accounts/{{accountId}}/entries?limit=1
+  body: none
+  auth: inherit
+}
+
+params:query {
+  limit: 1
+}
+
+script:post-response {
+  if (res.status === 200 && res.body && res.body.nextCursor) {
+    bru.setEnvVar("ledgerNextCursor", res.body.nextCursor);
+  }
+}
+
+tests {
+  test("returns keyset paginated journal entries", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.items).to.be.an("array");
+    expect(res.body.hasMore).to.be.a("boolean");
+  });
+}
+
+docs {
+  Requires role `ledger:read`. Uses keyset cursor pagination (never offset `.skip()`). Saves `ledgerNextCursor` if `hasMore` is true.
+}

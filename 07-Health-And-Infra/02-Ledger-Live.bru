@@ -1,0 +1,18 @@
+meta {
+  name: 02 Ledger Health (Live)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{ledgerHealthBaseUrl}}/q/health/live
+  body: none
+  auth: none
+}
+
+tests {
+  test("ledger-edsa-svc is UP", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.status).to.equal("UP");
+  });
+}

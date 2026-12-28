@@ -1,0 +1,17 @@
+meta {
+  name: 05 Apicurio Registry Info
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{apicurioUrl}}/apis/registry/v3/system/info
+  body: none
+  auth: none
+}
+
+tests {
+  test("Apicurio Registry responds 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

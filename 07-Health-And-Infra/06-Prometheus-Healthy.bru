@@ -1,0 +1,17 @@
+meta {
+  name: 06 Prometheus Healthy
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{prometheusUrl}}/-/healthy
+  body: none
+  auth: none
+}
+
+tests {
+  test("Prometheus is healthy", function() {
+    expect(res.status).to.equal(200);
+  });
+}

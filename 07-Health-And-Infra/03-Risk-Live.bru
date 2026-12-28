@@ -1,0 +1,18 @@
+meta {
+  name: 03 Risk Health (Live)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{riskHealthBaseUrl}}/q/health/live
+  body: none
+  auth: none
+}
+
+tests {
+  test("risk-soa-svc is UP", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.status).to.equal("UP");
+  });
+}

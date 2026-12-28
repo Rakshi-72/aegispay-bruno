@@ -1,0 +1,59 @@
+meta {
+  name: 01 Create Payment (v1)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{paymentV1BaseUrl}}/v1/payments
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: {{lastCreateIdempotencyKey}}
+  X-Correlation-Id: corr-bruno-v1-create
+}
+
+body:json {
+  {
+    "amount": {
+      "amount": "50.00",
+      "currency": "USD"
+    },
+    "customerId": "pii_tok_019a7c2f00007000",
+    "paymentMethodToken": "tok_visa_4242",
+    "referenceId": "bruno-order-1001",
+    "description": "Bruno smoke test payment",
+    "metadata": {
+      "source": "bruno"
+    }
+  }
+}
+
+script:pre-request {
+  const key = "idem-bruno-create-" + Date.now();
+  bru.setEnvVar("lastCreateIdempotencyKey", key);
+}
+
+script:post-response {
+  if (res.status === 201 && res.body && res.body.paymentId) {
+    bru.setEnvVar("paymentId", res.body.paymentId);
+  }
+}
+
+tests {
+  test("creates and authorizes payment with deprecation headers", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.paymentId).to.be.a("string");
+    expect(res.body.status).to.equal("AUTHORIZED");
+    expect(res.body.amount.amount).to.equal("50.00");
+    expect(res.headers.deprecation).to.exist;
+    expect(res.headers.sunset).to.exist;
+  });
+}
+
+docs {
+  Requires role `payment:write`. Generates a fresh `Idempotency-Key` in pre-request, saves `paymentId` and `lastCreateIdempotencyKey`, and verifies RFC 8594 `Deprecation` / `Sunset` headers emitted by `/v1/payments`.
+}

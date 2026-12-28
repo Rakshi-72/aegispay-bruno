@@ -1,0 +1,21 @@
+meta {
+  name: 04 Risk Admin Without Role Returns 403
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{riskBaseUrl}}/v1/risk/rules
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{merchantBToken}}
+}
+
+tests {
+  test("merchant-b lacks risk:admin and gets 403", function() {
+    expect(res.status).to.equal(403);
+  });
+}

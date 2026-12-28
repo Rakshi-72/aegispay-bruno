@@ -1,0 +1,26 @@
+meta {
+  name: 04 Get Payment (v1)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{paymentV1BaseUrl}}/v1/payments/{{paymentId}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  X-Correlation-Id: corr-bruno-v1-get
+}
+
+tests {
+  test("retrieves tenant-scoped payment", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.paymentId).to.equal(bru.getEnvVar("paymentId"));
+  });
+}
+
+docs {
+  Requires role `payment:read`.
+}

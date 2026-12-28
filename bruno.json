@@ -1,0 +1,10 @@
+{
+  "version": "1",
+  "name": "AegisPay API Collection",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ],
+  "defaultEnvironment": "local-envoy"
+}

@@ -1,0 +1,22 @@
+meta {
+  name: 04 Notification Health (Live)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{notificationUrl}}/q/health/live
+  body: none
+  auth: none
+}
+
+tests {
+  test("notification-eda-svc is UP (Kafka channels OK)", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.status).to.equal("UP");
+  });
+}
+
+docs {
+  Pure EDA microservice — exposes `/q/health/*` probes only (zero inbound business HTTP APIs).
+}

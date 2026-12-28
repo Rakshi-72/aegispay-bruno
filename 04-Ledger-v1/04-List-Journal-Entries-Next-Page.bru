@@ -1,0 +1,27 @@
+meta {
+  name: 04 List Journal Entries (Next Page)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{ledgerBaseUrl}}/v1/ledger/accounts/{{accountId}}/entries?cursor={{ledgerNextCursor}}&limit=1
+  body: none
+  auth: inherit
+}
+
+params:query {
+  cursor: {{ledgerNextCursor}}
+  limit: 1
+}
+
+tests {
+  test("returns next page of journal entries", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.items).to.be.an("array");
+  });
+}
+
+docs {
+  Run after `03 List Journal Entries` when `hasMore` is true (at least 2 captures posted).
+}

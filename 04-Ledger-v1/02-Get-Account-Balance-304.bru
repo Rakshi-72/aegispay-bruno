@@ -1,0 +1,25 @@
+meta {
+  name: 02 Get Account Balance (ETag 304)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{ledgerBaseUrl}}/v1/ledger/accounts/{{accountId}}/balance
+  body: none
+  auth: inherit
+}
+
+headers {
+  If-None-Match: {{ledgerEtag}}
+}
+
+tests {
+  test("returns 304 Not Modified when ETag matches", function() {
+    expect(res.status).to.equal(304);
+  });
+}
+
+docs {
+  Run immediately after `01 Get Account Balance` with no new captures in between.
+}

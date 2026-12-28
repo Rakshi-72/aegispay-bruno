@@ -1,0 +1,38 @@
+meta {
+  name: 02 Get Merchant B Token
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token
+  body: formUrlEncoded
+  auth: none
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  grant_type: client_credentials
+  client_id: {{merchantBClientId}}
+  client_secret: {{merchantBClientSecret}}
+}
+
+script:post-response {
+  if (res.status === 200 && res.body && res.body.access_token) {
+    bru.setEnvVar("merchantBToken", res.body.access_token);
+  }
+}
+
+tests {
+  test("returns 200 with access_token", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.access_token).to.be.a("string");
+  });
+}
+
+docs {
+  Fetches a 5-minute RS256 JWT for `merchant-b-client` (`tid=merchant-b`, `aud=aegispay-api`, roles: `payment:read`, `payment:write`, `ledger:read` — intentionally NO `risk:admin` role). Stored in `merchantBToken` without overwriting `accessToken`.
+}

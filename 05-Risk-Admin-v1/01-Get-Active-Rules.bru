@@ -1,0 +1,35 @@
+meta {
+  name: 01 Get Active Risk Rules
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{riskBaseUrl}}/v1/risk/rules
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  if (res.status === 200 && res.body) {
+    if (res.body.version !== undefined) {
+      bru.setEnvVar("riskRuleVersion", String(res.body.version));
+    }
+    if (res.headers && res.headers.etag) {
+      bru.setEnvVar("riskEtag", res.headers.etag);
+    }
+  }
+}
+
+tests {
+  test("returns active tenant risk rule set with ETag", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.version).to.be.a("number");
+    expect(res.body.rules).to.be.an("array");
+    expect(res.headers.etag).to.be.a("string");
+  });
+}
+
+docs {
+  Requires role `risk:admin` (`merchant-a-client` has it; `merchant-b-client` does not).
+}

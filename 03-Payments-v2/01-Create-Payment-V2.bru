@@ -1,0 +1,56 @@
+meta {
+  name: 01 Create Payment (v2)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{paymentV2BaseUrl}}/v2/payments
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: {{createV2IdempotencyKey}}
+  X-Correlation-Id: corr-bruno-v2-create
+}
+
+body:json {
+  {
+    "amount": {
+      "amount": "75.00",
+      "currency": "USD"
+    },
+    "customerId": "pii_tok_019a7c2f00007001",
+    "paymentMethodToken": "tok_visa_4242",
+    "merchantOrderId": "ord-v2-bruno-1001",
+    "clientMetadata": {
+      "channel": "bruno"
+    }
+  }
+}
+
+script:pre-request {
+  bru.setVar("createV2IdempotencyKey", "idem-bruno-v2-" + Date.now());
+}
+
+script:post-response {
+  if (res.status === 201 && res.body && res.body.paymentId) {
+    bru.setEnvVar("paymentV2Id", res.body.paymentId);
+  }
+}
+
+tests {
+  test("creates v2 payment with riskDecision and no Deprecation header", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.schemaVersion).to.equal(2);
+    expect(res.body.merchantOrderId).to.equal("ord-v2-bruno-1001");
+    expect(res.body.riskDecision).to.be.oneOf(["ALLOW", "REVIEW", "BLOCK"]);
+    expect(res.headers.deprecation).to.be.undefined;
+  });
+}
+
+docs {
+  Requires role `payment:write`. Under `local-envoy`, this calls `https://localhost:8081` directly (requires mTLS client cert in Bruno) because `envoy.yaml` currently routes `/v1/payments` and `/v1/ledger` only.
+}

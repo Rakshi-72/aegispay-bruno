@@ -1,0 +1,28 @@
+meta {
+  name: 02 Get Payment (v2)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{paymentV2BaseUrl}}/v2/payments/{{paymentV2Id}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  X-Correlation-Id: corr-bruno-v2-get
+}
+
+tests {
+  test("returns v2 payment without Deprecation header", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.paymentId).to.equal(bru.getEnvVar("paymentV2Id"));
+    expect(res.body.schemaVersion).to.equal(2);
+    expect(res.headers.deprecation).to.be.undefined;
+  });
+}
+
+docs {
+  Requires role `payment:read`.
+}

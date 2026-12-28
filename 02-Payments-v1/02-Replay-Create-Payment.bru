@@ -1,0 +1,45 @@
+meta {
+  name: 02 Replay Create Payment (Idempotent)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{paymentV1BaseUrl}}/v1/payments
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: {{lastCreateIdempotencyKey}}
+  X-Correlation-Id: corr-bruno-v1-replay
+}
+
+body:json {
+  {
+    "amount": {
+      "amount": "50.00",
+      "currency": "USD"
+    },
+    "customerId": "pii_tok_019a7c2f00007000",
+    "paymentMethodToken": "tok_visa_4242",
+    "referenceId": "bruno-order-1001",
+    "description": "Bruno smoke test payment",
+    "metadata": {
+      "source": "bruno"
+    }
+  }
+}
+
+tests {
+  test("replays original paymentId with X-Idempotent-Replayed header", function() {
+    expect(res.status).to.equal(201);
+    expect(String(res.headers["x-idempotent-replayed"])).to.equal("true");
+    expect(res.body.paymentId).to.equal(bru.getEnvVar("paymentId"));
+  });
+}
+
+docs {
+  Run immediately after `01 Create Payment (v1)`. Reuses `lastCreateIdempotencyKey` with the identical payload and asserts `X-Idempotent-Replayed: true`.
+}

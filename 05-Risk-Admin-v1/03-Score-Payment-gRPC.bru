@@ -1,0 +1,39 @@
+meta {
+  name: 03 Score Payment (gRPC)
+  type: grpc
+  seq: 3
+}
+
+grpc {
+  url: {{riskGrpcHost}}
+  method: /aegispay.risk.v1.RiskScoringService/ScorePayment
+  body: grpc
+  auth: none
+  methodType: unary
+  protoPath: ../aegispay-platform-sdk/platform-contracts/proto/aegispay/risk/v1/risk_scoring_v1.proto
+}
+
+body:grpc {
+  name: message 1
+  content: '''
+  {
+    "tenant_id": "merchant-a",
+    "payment_id": "pay-bruno-grpc-1",
+    "customer_id": "pii_tok_019a7c2f00007000",
+    "amount": {
+      "amount": "50.00",
+      "currency": "USD"
+    },
+    "country_code": "US",
+    "velocity_key": "vk-bruno-1",
+    "correlation_id": "corr-bruno-grpc-1"
+  }
+  '''
+}
+
+docs {
+  Unary gRPC call against `aegispay-risk-soa-svc` (`:9001`).
+  - When running with `-Dquarkus.profile=mtls`, enable TLS in Bruno and configure `ca-bundle.pem` + `envoy-client.{pem,key}`.
+  - When running plain HTTP dev mode, send plaintext gRPC to `localhost:9001`.
+  - Try `"amount": "2500.00"` (`REVIEW`), `"country_code": "IR"` (`BLOCK`), or repeating `"velocity_key"` > 5 times in 60s (`BLOCK`).
+}

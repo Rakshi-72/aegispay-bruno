@@ -1,0 +1,24 @@
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  # AegisPay API Collection (Bruno)
+
+  Covers every synchronous HTTP, gRPC, OAuth 2.1, security/negative, and health endpoint implemented across the AegisPay microservices:
+  - `aegispay-payment-edsa-svc` (`/v1/payments` deprecated + `/v2/payments`)
+  - `aegispay-ledger-edsa-svc` (`/v1/ledger/accounts/{accountId}/...`)
+  - `aegispay-risk-soa-svc` (`/v1/risk/rules` + gRPC `RiskScoringService/ScorePayment`)
+  - `aegispay-notification-eda-svc` (`/q/health/live` only — pure EDA, zero business HTTP APIs)
+  - Keycloak OIDC (`aegispay` realm), Apicurio Registry, Prometheus, and Grafana
+
+  ## Quick Start
+  1. Start infrastructure and the 4 services (`-Dquarkus.profile=mtls` for `local-envoy` / `local-direct-mtls`, or plain HTTP for `local-plain-http`).
+  2. For `local-envoy` and `local-direct-mtls`, configure `ca-bundle.pem` (and `envoy-client.{pem,key}` for direct mTLS `:8081/:8082/:8083`) in Bruno **Preferences → SSL / Client Certificates**. See `README.md`.
+  3. Run **01-Auth → 01 Get Merchant A Token** and **02 Get Merchant B Token** first.
+  4. Run requests in sequence (`02-Payments-v1` → `03-Payments-v2` → `04-Ledger-v1` → `05-Risk-Admin-v1` → `06-Security-Checks`).
+}
